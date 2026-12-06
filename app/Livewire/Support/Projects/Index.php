@@ -4,6 +4,7 @@ namespace App\Livewire\Support\Projects;
 
 use App\Models\Project;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -23,9 +24,14 @@ class Index extends Component
 
     public function deleteProjects($id): void
     {
-        $permissions = Project::find($id);
-        $permissions->delete();
-        $this->dispatch('toastr:success', message: 'پروژه با موفقیت ایجاد شد');
+        $user = Auth::user();
+        abort_unless($user && ($user->isAdmin() || Gate::allows('deletes_index')), 403);
+
+        $project = Project::findOrFail($id);
+        abort_unless($user->isAdmin() || (int) $project->owner_id === (int) $user->id, 403);
+
+        $project->delete();
+        $this->dispatch('toastr:success', message: 'پروژه با موفقیت حذف شد');
     }
 
     public function render(): \Illuminate\Foundation\Application|\Illuminate\Contracts\View\View|\Illuminate\Contracts\View\Factory|\Illuminate\View\View

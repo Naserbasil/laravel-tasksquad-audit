@@ -16,7 +16,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth'], static function ($ro
     // Admin
 
     $router->get('/', \App\Livewire\Support\Admin\Index::class)->name('admin.index');
-    $router->get('/logout', [\App\Http\Controllers\AdminController::class, 'logout'])->name('admin.logout');
+    $router->post('/logout', [\App\Http\Controllers\AdminController::class, 'logout'])->name('admin.logout');
 
     // Users
 
@@ -38,7 +38,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'auth'], static function ($ro
 
     // Permissions
 
-    $router->get('/permissions', \App\Livewire\Support\Permissions\Index::class)->name('permissions.index')->middleware('can:permissions_index');;
+    $router->get('/permissions', \App\Livewire\Support\Permissions\Index::class)->name('permissions.index')->middleware('can:permissions_index');
     $router->get('/permissions/create', \App\Livewire\Support\Permissions\Create::class)->name('permissions.create')->middleware('can:permissions_index', 'can:creates_index');
 
     // Tasks

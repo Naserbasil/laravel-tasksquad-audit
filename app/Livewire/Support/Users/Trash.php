@@ -4,6 +4,8 @@ namespace App\Livewire\Support\Users;
 
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -21,11 +23,11 @@ class Trash extends Component
 
     public function deleteTrash($id): void
     {
+        Gate::authorize('users_index');
         $user = User::withTrashed()->findOrFail($id);
-        $pic_path = public_path("users/$user->pic");
 
-        if (is_file($pic_path)) {
-            unlink($pic_path);
+        if ($user->pic && Storage::exists($user->pic)) {
+            Storage::delete($user->pic);
         }
 
         $user->forceDelete();
@@ -34,7 +36,8 @@ class Trash extends Component
 
     public function recoveryUser($id): void
     {
-        $user = User::withTrashed()->where('id',$id)->first();
+        Gate::authorize('users_index');
+        $user = User::withTrashed()->findOrFail($id);
         $user->restore();
         $this->dispatch('toastr:success', message: 'کاربر با موفقیت بازیابی شد');
     }

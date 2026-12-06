@@ -15,7 +15,10 @@
         </div>
         <div class="p-3">
             <div class="text-center">
-                <a href="{{ route('admin.logout') }}" type="button" class="btn btn-danger rounded-5 btn-sm"><i class="fa-duotone fa-sign-out"></i> خروج</a>
+                <form action="{{ route('admin.logout') }}" method="POST" class="d-inline">
+                    @csrf
+                    <button type="submit" class="btn btn-danger rounded-5 btn-sm"><i class="fa-duotone fa-sign-out"></i> خروج</button>
+                </form>
             </div>
             <div class="d-grid gap-2 mt-5">
 

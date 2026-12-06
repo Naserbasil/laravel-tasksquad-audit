@@ -3,9 +3,10 @@
 namespace App\Livewire\Support\Users;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Masmerise\Toaster\Toaster;
 
 
 class Index extends Component
@@ -24,7 +25,11 @@ class Index extends Component
 
     public function deleteUser($id): void
     {
-        $user = User::find($id);
+        $actor = Auth::user();
+        abort_unless($actor && ($actor->isAdmin() || Gate::allows('users_index')), 403);
+        abort_if((int) $id === (int) $actor->id, 403);
+
+        $user = User::findOrFail($id);
         $user->delete();
         $this->dispatch('toastr:warning', message: 'کاربر به زباله دان فرستاده شد.');
     }

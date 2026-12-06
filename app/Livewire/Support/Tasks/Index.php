@@ -4,6 +4,7 @@ namespace App\Livewire\Support\Tasks;
 
 use App\Models\Task;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -23,8 +24,13 @@ class Index extends Component
 
     public function deleteTasks($id): void
     {
-        $tasks = Task::find($id);
-        $tasks->delete();
+        $user = Auth::user();
+        abort_unless($user && ($user->isAdmin() || Gate::allows('deletes_index')), 403);
+
+        $task = Task::findOrFail($id);
+        abort_unless($user->isAdmin() || (int) $task->owner_id === (int) $user->id, 403);
+
+        $task->delete();
         $this->dispatch('toastr:success', message: 'وظیفه با موفقیت حذف شد');
     }
 
