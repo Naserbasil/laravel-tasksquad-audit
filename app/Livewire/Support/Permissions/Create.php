@@ -3,14 +3,11 @@
 namespace App\Livewire\Support\Permissions;
 
 use App\Models\Permissions;
-use Jantinnerezo\LivewireAlert\LivewireAlert;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
 class Create extends Component
 {
-    use LivewireAlert;
-
     #[Validate('required|min:6')]
     public $title;
     #[Validate('required|min:6')]

@@ -28,10 +28,12 @@ class AuthServiceProvider extends ServiceProvider
                 return true;
         });
 
-        foreach (Permissions::all() as $permission){
-            Gate::define($permission->title, function ($user) use ($permission){
-                return $user->hasPermission($permission);
-            });
+        if (\Illuminate\Support\Facades\Schema::hasTable('permissions')) {
+            foreach (Permissions::all() as $permission){
+                Gate::define($permission->title, function ($user) use ($permission){
+                    return $user->hasPermission($permission);
+                });
+            }
         }
     }
 }
