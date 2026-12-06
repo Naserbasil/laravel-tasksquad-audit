@@ -100,3 +100,60 @@ php artisan serve
     </tr>
   </tbody>
 </table>
+
+---
+
+## Assignment 4 — AI-Powered Laravel Project Auditing
+
+This repository extends the open-source **TaskSquad** project (Laravel + Livewire) with a structured security, performance, database, code quality, and testing audit.
+
+### 1. Local Setup (Task 1)
+
+During initial local setup on SQLite, two upstream issues blocked `php artisan migrate`:
+- `AuthServiceProvider::boot()` queried `Permissions::all()` before the `permissions` table existed.
+- Four Livewire components still imported the removed `LivewireAlert` trait after `composer.json` bumped `jantinnerezo/livewire-alert` to `^4.1`.
+
+Both blockers were resolved to run migrations and seeders locally (`database/database.sqlite` is git-ignored).
+
+To run locally:
+```bash
+cp .env.example .env
+composer install
+php artisan key:generate
+php artisan migrate --seed
+php artisan test
+php artisan serve
+```
+
+### 2. Installed Agent Skills (Task 2)
+
+Seven skills were reviewed and installed under `.claude/skills/` covering all five audit domains:
+
+| Category | Installed Skill | Source Repository |
+|---|---|---|
+| Security Audit | `laravel-owasp-security` | `AsyrafHussin/agent-skills` |
+| Performance Audit | `cache-opportunities`, `livewire-audit` | `edulazaro/laraclaude` |
+| Database Optimization | `laravel-database-optimization`, `migration-index-reviewer` | `AsyrafHussin/agent-skills`, `me-shaon/agent-skills` |
+| Code Review & Architecture | `laravel-best-practices` | `AsyrafHussin/agent-skills` |
+| Testing & QA | `laravel-testing` | `AsyrafHussin/agent-skills` |
+
+### 3. Audit & Validation Reports (Tasks 3 & 4)
+
+All read-only audit findings, false positives identified during manual verification, and prioritization are documented in `reports/`:
+- [reports/SECURITY_AUDIT.md](reports/SECURITY_AUDIT.md)
+- [reports/PERFORMANCE_AUDIT.md](reports/PERFORMANCE_AUDIT.md)
+- [reports/DATABASE_AUDIT.md](reports/DATABASE_AUDIT.md)
+- [reports/CODE_REVIEW.md](reports/CODE_REVIEW.md)
+- [reports/TESTING_AUDIT.md](reports/TESTING_AUDIT.md)
+- [reports/VALIDATION_AND_OPTIMIZATION.md](reports/VALIDATION_AND_OPTIMIZATION.md)
+
+### 4. Optimization Results Summary (Task 5)
+
+| Metric | Before | After |
+|---|---:|---:|
+| Total SQL Queries (`/admin`, `/tasks`, `/projects`, `/users`) | 78 | 26 |
+| `/admin/tasks` SQL Queries (10 rows) | 29 | 7 |
+| Sum Avg Response Time (4 pages) | 199.43 ms | 170.75 ms |
+| `Admin\Index` Dashboard Data Allocation | 46.67 KB (`User::all()`) | 1.18 KB (cached stats) |
+| Automated Feature Tests (`php artisan test`) | 1 route smoke test | 10 tests / 29 assertions passing |
+

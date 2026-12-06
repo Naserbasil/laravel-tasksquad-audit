@@ -74,4 +74,44 @@ During validation, the following AI-flagged warnings turned out to be **false po
 
 ## Part 2 — Optimization & Before/After Measurements (Task 5)
 
-*(To be updated after implementing fixes and re-running the benchmark and audit skills.)*
+### 1. Summary of Implemented Fixes
+
+1. **Authorization & IDOR Prevention (Security):**
+   - Added `Gate` and ownership checks (`isAdmin()` or `owner_id === Auth::id()`) inside `Tasks\Index::deleteTasks()`, `Tasks\Show::mount()`, `Tasks\Status`, `Projects\Index::deleteProjects()`, `Projects\Show::mount()`, `Projects\Status`, `Users\Index::deleteUser()`, `Users\PermissionUser`, and `Users\Trash`.
+   - Switched `/admin/logout` from `GET` to `POST` with `@csrf`, session invalidation, and token regeneration.
+2. **Stored XSS, Mass Assignment & File Upload Hardening (Security):**
+   - Replaced raw `{!! $task->description !!}` in `tasks/show.blade.php` with escaped `{{ $task->description }}`.
+   - Removed `is_admin`, `is_staff`, and `role_id` from `User::$fillable` and assigned them explicitly where intended.
+   - Added strict `image|mimes:jpg,jpeg,png,webp|max:2048` validation in `Users\Edit` and `Projects\Create`, and replaced `getClientOriginalName()` with `$file->store($directory)`.
+3. **N+1 Queries, Caching & Database Indexes (Performance & DB):**
+   - Added `->with('status')` eager loading to `Tasks\Index` and `Projects\Index`, plus functional `search` filtering.
+   - Memoized `User::isAdmin()` via `loadMissing('roles')` and cached `Permissions::pluck('title')` in `AuthServiceProvider` (with automatic cache invalidation in `Permissions` model events and `PermissionsSeeder`).
+   - Removed unused `User::all()` from `Admin\Index` and cached dashboard statistics with `Cache::remember(..., 60)`.
+   - Added migration `2026_12_06_000001_add_performance_indexes.php` indexing `tasks` (`owner_id`, `user_id`, `status_id`), `projects` (`owner_id`, `user_id`, `status_id`), and `users` (`is_staff`, `group_id`, `role_id`).
+4. **Bug Fixes & Automated Tests (Code Quality & QA):**
+   - Fixed `Tasks\Show` and `Projects\Show` detail pages (removed buggy `loadTasks()`/`loadProjects()` calls overwriting `$task`/`$project` with `null` and fixed `$task->subject` / `$project->name` attribute typos).
+   - Fixed `PermissionsSeeder` naming mismatch (`creates_index`, `deletes_index`) and `PermissionUser::savePermissionUser()` invalid relation assignment.
+   - Enabled `:memory:` SQLite in `phpunit.xml` and added 8 feature tests in `tests/Feature/SecurityAndOptimizationTest.php`.
+
+### 2. Before vs After Measurements
+
+Measured locally on SQLite with 16 users, 5 groups, 30 tasks, and 20 projects (`10` warmed requests per route):
+
+| Metric | Before Optimization | After Optimization | Change |
+|---|---:|---:|---:|
+| **Database Queries (`/admin`)** | 12 | 5 | -58.3% |
+| **Database Queries (`/admin/tasks`, 10 rows)** | 29 | 7 | -75.9% |
+| **Database Queries (`/admin/projects`, 10 rows)** | 29 | 7 | -75.9% |
+| **Database Queries (`/admin/users`, 5 rows)** | 8 | 7 | -12.5% |
+| **Total Queries (4 admin pages)** | **78** | **26** | **-66.7%** |
+| **Avg Response Time (`/admin/tasks`)** | 56.26 ms | 45.78 ms | -18.6% |
+| **Avg Response Time (`/admin/projects`)** | 59.42 ms | 43.85 ms | -26.2% |
+| **Sum Avg Response Time (4 pages)** | **199.43 ms** | **170.75 ms** | **-14.4%** |
+| **Dashboard Data Allocation (`Admin\Index`)** | 46.67 KB (`User::all()`) | 1.18 KB (cached stats) | -97.5% |
+| **Confirmed Critical/High Security Issues** | 7 | 0 | Resolved |
+
+### 3. Re-Audit & Test Verification
+
+- `php artisan test`: **10 tests passed (29 assertions, 0 failures)** across `Unit\ExampleTest`, `Feature\ExampleTest`, and `Feature\SecurityAndOptimizationTest` (testing guest redirects, POST logout, IDOR protection on task view/delete, Stored XSS escaping, Mass Assignment protection, non-image upload rejection, and `<= 8` query count on `Tasks\Index`).
+- `composer audit`: `No security vulnerability advisories found.`
+- `/admin/tasks/1/show` verified locally returning HTTP 200 with full task details (`HAS_TASK`) instead of blank output.
