@@ -63,11 +63,14 @@ class RegisterController extends Controller
      */
     protected function create(array $data)
     {
-        return User::create([
+        $user = new User([
             'name' => $data['name'],
             'email' => $data['email'],
-            'is_staff' => 1,
-            'password' => Hash::make($data['password']),
+            'password' => $data['password'],
         ]);
+        $user->is_staff = 1;
+        $user->save();
+
+        return $user;
     }
 }

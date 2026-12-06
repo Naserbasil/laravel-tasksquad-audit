@@ -1,6 +1,6 @@
 <div>
     <x-slot name="title">
-        - توضیحات پروژه {{$project->name}}
+        - توضیحات پروژه {{$project->title}}
     </x-slot>
     @if($project)
 
@@ -12,17 +12,17 @@
             </div>
             <div class="col-md-2">
                 <div class="card border-0 rounded-5">
-                    <div class="card-body"><span class="fw-bold">ایجاد کننده :</span> {{$project->user->name}}</div>
+                    <div class="card-body"><span class="fw-bold">ایجاد کننده :</span> {{$project->user?->name}}</div>
                 </div>
             </div>
             <div class="col-md-2">
                 <div class="card border-0 rounded-5">
-                    <div class="card-body"><span class="fw-bold">گیرنده :</span> {{$project->owner->name}}</div>
+                    <div class="card-body"><span class="fw-bold">گیرنده :</span> {{$project->owner?->name}}</div>
                 </div>
             </div>
             <div class="col-md-2">
                 <div class="card border-0 rounded-5">
-                    <div class="card-body"><span class="fw-bold">وضعیت :</span>{{$project->status->value}}</div>
+                    <div class="card-body"><span class="fw-bold">وضعیت :</span>{{$project->status?->value}}</div>
                 </div>
             </div>
             <div class="col-md-12">

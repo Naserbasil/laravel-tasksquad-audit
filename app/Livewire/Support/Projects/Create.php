@@ -15,7 +15,7 @@ class Create extends Component
     public $title;
     #[Validate('required')]
     public $description;
-    #[Validate('nullable')]
+    #[Validate('nullable|image|mimes:jpg,jpeg,png,webp|max:2048')]
     public $pic;
     #[Validate('required')]
     public $user_id;
@@ -56,9 +56,8 @@ class Create extends Component
         $year = now()->year;
         $month = now()->month;
         $directory = "projects/$year/$month";
-        $name= $this->pic->getClientOriginalName();
-        $this->pic->storeAs($directory,$name);
-        return "$directory/$name";
+
+        return $this->pic->store($directory);
     }
 
     public function render(): \Illuminate\Foundation\Application|\Illuminate\Contracts\View\View|\Illuminate\Contracts\View\Factory|\Illuminate\View\View

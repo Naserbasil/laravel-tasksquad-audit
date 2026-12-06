@@ -27,7 +27,7 @@ class Edit extends Component
     public User $user;
     protected $rules = [
         'name' => 'required',
-        'email' => 'nullable',
+        'email' => 'nullable|email',
         'birthday' => 'nullable',
         'group_id' => 'nullable',
         'mobile' => 'nullable',
@@ -36,7 +36,7 @@ class Edit extends Component
         'role_id' => 'nullable',
         'imei' => 'nullable',
         'position' => 'nullable',
-        'pic' => 'nullable',
+        'pic' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
     ];
 
     public function mount(User $user): void
@@ -69,7 +69,7 @@ class Edit extends Component
             ]);
         }
 
-        $this->user->update([
+        $data = [
             'name' => $this->name,
             'email' => $this->email,
             'mobile' => $this->mobile,
@@ -78,10 +78,16 @@ class Edit extends Component
             'position' => $this->position,
             'birthday' => $this->birthday,
             'imei' => $this->imei,
-            'password' => $this->password ? Hash::make($this->password) : $this->user->password,
-            'role_id' => $this->role_id,
             'group_id' => $this->group_id,
-        ]);
+        ];
+
+        if ($this->password) {
+            $data['password'] = $this->password;
+        }
+
+        $this->user->fill($data);
+        $this->user->role_id = $this->role_id;
+        $this->user->save();
 
         $this->dispatch('toastr:success', message: 'کاربر با موفقیت ویرایش شد');
         $this->redirectRoute('users.index');
@@ -92,9 +98,8 @@ class Edit extends Component
         $year = now()->year;
         $month = now()->month;
         $directory = "users/$year/$month";
-        $name= $this->pic->getClientOriginalName();
-        $this->pic->storeAs($directory,$name);
-        return "$directory/$name";
+
+        return $this->pic->store($directory);
     }
     public function render(User $user): \Illuminate\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\View\View
     {

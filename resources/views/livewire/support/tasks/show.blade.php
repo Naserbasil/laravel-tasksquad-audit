@@ -1,6 +1,6 @@
 <div>
     <x-slot name="title">
-        - توضیحات وظیفه {{$task->subject}}
+        - توضیحات وظیفه {{$task->title}}
     </x-slot>
     @if($task)
 
@@ -36,17 +36,17 @@
             </div>
             <div class="col-md-3">
                 <div class="card border-0 rounded-5 mt-3">
-                    <div class="card-body"><span class="fw-bold">ایجاد کننده :</span> {{$task->user->name}}</div>
+                    <div class="card-body"><span class="fw-bold">ایجاد کننده :</span> {{$task->user?->name}}</div>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="card border-0 rounded-5 mt-3">
-                    <div class="card-body"><span class="fw-bold">گیرنده :</span> {{$task->owner->name}}</div>
+                    <div class="card-body"><span class="fw-bold">گیرنده :</span> {{$task->owner?->name}}</div>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="card border-0 rounded-5 mt-3">
-                    <div class="card-body"><span class="fw-bold">وضعیت :</span>{{$task->status->value}}</div>
+                    <div class="card-body"><span class="fw-bold">وضعیت :</span>{{$task->status?->value}}</div>
                 </div>
             </div>
             <div class="col-md-12">
@@ -54,7 +54,7 @@
                     <div class="card-body">
                         <span class="fw-bold">توضیحات پروژه :</span>
                         <br>
-                        {!! $task->description !!}
+                        {{ $task->description }}
                         <br>
                         <span class="fw-bold">منتشر شده : {{ $task->created_at->format('M d, Y') }}</span>
                     </div>

@@ -50,7 +50,7 @@ class Create extends Component
     {
         $this->validate();
 
-        $user = User::query()->create([
+        $user = new User([
             'name' => $this->name,
             'email' => $this->email,
             'mobile' => $this->mobile,
@@ -58,13 +58,14 @@ class Create extends Component
             'gender' => $this->gender,
             'position' => $this->position,
             'birthday' => $this->birthday,
-            'role_id' => $this->role_id,
             'group_id' => $this->group_id,
             'imei' => $this->imei,
-            'is_admin' => 0,
-            'is_staff' => 1,
-            'password' => Hash::make($this->password),
+            'password' => $this->password,
         ]);
+        $user->role_id = $this->role_id;
+        $user->is_admin = 0;
+        $user->is_staff = 1;
+        $user->save();
 
         if ($this->pic) {
             $user->update([
@@ -77,9 +78,11 @@ class Create extends Component
     }
     public function uploadImage(): string
     {
-        $year = now()->year; $month = now()->month; $directory = "users/$year/$month";
-        $name= $this->pic->getClientOriginalName(); $this->pic->storeAs($directory,$name);
-        return "$directory/$name";
+        $year = now()->year;
+        $month = now()->month;
+        $directory = "users/$year/$month";
+
+        return $this->pic->store($directory);
     }
     public function render(): \Illuminate\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\View\View
     {

@@ -46,9 +46,10 @@ class Create extends Component
     public function uploadImage(): string
     {
         $year = now()->year;
-        $month = now()->month; $directory = "groups/$year/$month";
-        $name= $this->logo->getClientOriginalName(); $this->logo->storeAs($directory,$name);
-        return "$directory/$name";
+        $month = now()->month;
+        $directory = "groups/$year/$month";
+
+        return $this->logo->store($directory);
     }
 
     public function render(): \Illuminate\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\View\View
