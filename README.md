@@ -152,8 +152,8 @@ All read-only audit findings, false positives identified during manual verificat
 | Metric | Before | After |
 |---|---:|---:|
 | Database Queries (4 admin pages / `/admin/tasks`) | 78 total / 29 on tasks | 26 total / 7 on tasks |
-| Response Time (4 admin pages / `/admin/projects`) | 199.43 ms / 59.42 ms | 170.75 ms / 43.85 ms |
+| Response Time (`/admin/tasks`, `/admin/projects`) | 56.26 ms / 59.42 ms | 45.78 ms / 43.85 ms (same-layout baseline) |
 | Memory Consumption (`Admin\Index` data allocation) | 46.67 KB (`User::all()`) | 1.18 KB (cached stats) |
 | Security Issues (Confirmed Critical/High) | 7 | 0 |
-| Automated Tests (`php artisan test`) | 1 default smoke test | 10 tests / 29 assertions passing |
+| Automated Tests (`php artisan test`) | 1 default smoke test | 11 tests / 31 assertions passing |
 

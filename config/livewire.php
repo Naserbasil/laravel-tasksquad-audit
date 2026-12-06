@@ -39,6 +39,7 @@ return [
     */
 
     'layout' => 'layouts.admin',
+    'component_layout' => 'layouts.admin',
 
     /*
     |---------------------------------------------------------------------------

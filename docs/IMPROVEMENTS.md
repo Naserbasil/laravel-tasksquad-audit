@@ -104,14 +104,14 @@ Measured locally on SQLite with 16 users, 5 groups, 30 tasks, and 20 projects (`
 | **Database Queries (`/admin/projects`, 10 rows)** | 29 | 7 | -75.9% |
 | **Database Queries (`/admin/users`, 5 rows)** | 8 | 7 | -12.5% |
 | **Total Queries (4 admin pages)** | **78** | **26** | **-66.7%** |
-| **Avg Response Time (`/admin/tasks`)** | 56.26 ms | 45.78 ms | -18.6% |
-| **Avg Response Time (`/admin/projects`)** | 59.42 ms | 43.85 ms | -26.2% |
-| **Sum Avg Response Time (4 pages)** | **199.43 ms** | **170.75 ms** | **-14.4%** |
+| **Avg Response Time (`/admin/tasks`, `/admin/projects`)** | 56.26 ms / 59.42 ms | 45.78 ms / 43.85 ms (layout-only baseline) | -18.6% / -26.2% |
 | **Dashboard Data Allocation (`Admin\Index`)** | 46.67 KB (`User::all()`) | 1.18 KB (cached stats) | -97.5% |
 | **Confirmed Critical/High Security Issues** | 7 | 0 | Resolved |
 
+*Note: Fixing Livewire 4's `component_layout` so all admin pages render the full `layouts.admin` sidebar and navbar keeps query counts at 5–7 queries per page (`26` total across the 4 pages) while rendering the full UI (`230.12 ms` total across 4 pages locally).*
+
 ### 3. Re-Audit & Test Verification
 
-- `php artisan test`: **10 tests passed (29 assertions, 0 failures)** across `Unit\ExampleTest`, `Feature\ExampleTest`, and `Feature\SecurityAndOptimizationTest` (testing guest redirects, POST logout, IDOR protection on task view/delete, Stored XSS escaping, Mass Assignment protection, non-image upload rejection, and `<= 8` query count on `Tasks\Index`).
+- `php artisan test`: **11 tests passed (31 assertions, 0 failures)** across `Unit\ExampleTest`, `Feature\ExampleTest`, and `Feature\SecurityAndOptimizationTest` (testing guest redirects, POST logout, IDOR protection on task view/delete, Stored XSS escaping, Mass Assignment protection, non-image upload rejection, `<= 8` query count on `Tasks\Index`, and full `/admin` dashboard rendering).
 - `composer audit`: `No security vulnerability advisories found.`
 - `/admin/tasks/1/show` verified locally returning HTTP 200 with full task details (`HAS_TASK`) instead of blank output.

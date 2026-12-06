@@ -196,4 +196,16 @@ class SecurityAndOptimizationTest extends TestCase
             ->assertSee('Urgent Invoice Fix')
             ->assertDontSee('Routine Task 2');
     }
+
+    public function test_admin_dashboard_renders_layout_and_sidebar(): void
+    {
+        $admin = User::factory()->create();
+        $adminRole = Roles::where('title', 'isAdmin')->first();
+        $admin->roles()->attach($adminRole->id);
+
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('TaskSquad');
+    }
 }
