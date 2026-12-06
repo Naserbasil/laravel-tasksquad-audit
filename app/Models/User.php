@@ -57,6 +57,8 @@ class User extends Authenticatable
         ];
     }
 
+    protected ?bool $cachedIsAdmin = null;
+
     public function permissions(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
         return $this->belongsToMany(Permissions::class, 'permissions_user', 'user_id', 'permission_id');
@@ -64,7 +66,10 @@ class User extends Authenticatable
 
     public function hasPermission($permission): bool
     {
-        return $this->permissions->contains('title', $permission->title);
+        $title = is_string($permission) ? $permission : $permission->title;
+        $this->loadMissing('permissions');
+
+        return $this->permissions->contains('title', $title);
     }
 
     public function givePermission($permission): false|array
@@ -97,7 +102,13 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->roles()->where('title', 'isAdmin')->count() > 0;
+        if ($this->cachedIsAdmin !== null) {
+            return $this->cachedIsAdmin;
+        }
+
+        $this->loadMissing('roles');
+
+        return $this->cachedIsAdmin = $this->roles->contains('title', 'isAdmin');
     }
 
     public function isStaff()

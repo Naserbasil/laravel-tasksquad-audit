@@ -5,7 +5,7 @@
     <div class="row">
         <div class="col-md-6">
             <a href="{{ route('users.create') }}" type="button" class="btn btn-primary rounded-5"><i class="fa-duotone fa-plus"></i> افزودن کاربر </a>
-            <a href="{{ route('users.trash') }}" type="button" class="btn btn-danger rounded-5"><i class="fa-duotone fa-trash"></i> زباله دان ({{ \App\Models\User::onlyTrashed()->count() }}) </a>
+            <a href="{{ route('users.trash') }}" type="button" class="btn btn-danger rounded-5"><i class="fa-duotone fa-trash"></i> زباله دان ({{ $trashedCount ?? 0 }}) </a>
         </div>
         <div class="col-md-6">
             <input type="text" wire:model.live="search" class="form-control rounded-5" placeholder="جستجوی کاربران ...">

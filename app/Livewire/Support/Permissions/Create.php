@@ -3,6 +3,8 @@
 namespace App\Livewire\Support\Permissions;
 
 use App\Models\Permissions;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -21,12 +23,14 @@ class Create extends Component
 
     public function savePermissions(): void
     {
+        Gate::authorize('permissions_index');
         $this->validate();
 
         Permissions::query()->create([
             'title' => $this->title,
             'value' => $this->value,
         ]);
+        Cache::forget('auth.permissions');
 
         $this->dispatch('toastr:success', message: 'دسترسی جدید ایجاد شد');
         $this->redirectRoute('permissions.index');

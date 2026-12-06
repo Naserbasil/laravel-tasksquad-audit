@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Models\Permissions;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
 class AuthServiceProvider extends ServiceProvider
@@ -28,9 +30,11 @@ class AuthServiceProvider extends ServiceProvider
                 return true;
         });
 
-        if (\Illuminate\Support\Facades\Schema::hasTable('permissions')) {
-            foreach (Permissions::all() as $permission){
-                Gate::define($permission->title, function ($user) use ($permission){
+        if (Schema::hasTable('permissions')) {
+            $permissions = Cache::remember('auth.permissions', 300, static fn () => Permissions::all());
+
+            foreach ($permissions as $permission) {
+                Gate::define($permission->title, function ($user) use ($permission) {
                     return $user->hasPermission($permission);
                 });
             }

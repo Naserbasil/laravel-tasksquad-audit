@@ -29,9 +29,20 @@ class Index extends Component
 
     public function render(): \Illuminate\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View|\Illuminate\View\View
     {
-        $groups = $this->readyToLoad ? Groups::where('name','LIKE',"%{$this->search}%")->
-        orWhere('type','LIKE',"%{$this->search}%")->
-        orWhere('id',$this->search)->latest()->paginate(5) : [];
+        $groups = $this->readyToLoad
+            ? Groups::query()
+                ->when(filled($this->search), function ($query) {
+                    $term = "%{$this->search}%";
+                    $query->where(function ($q) use ($term) {
+                        $q->where('name', 'LIKE', $term)
+                            ->orWhere('type', 'LIKE', $term)
+                            ->orWhere('id', $this->search);
+                    });
+                })
+                ->latest()
+                ->paginate(5)
+            : [];
+
         return view('livewire.support.groups.index', compact('groups'));
     }
 }

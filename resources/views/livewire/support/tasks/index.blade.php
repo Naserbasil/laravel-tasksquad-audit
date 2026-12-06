@@ -28,7 +28,7 @@
                     <tr>
                         <th scope="row">{{ $row->id }}</th>
                         <td>{{ $row->title }}</td>
-                        <td>{{ $row->status->value }}</td>
+                        <td>{{ $row->status?->value }}</td>
                         <td>{{$row->created_at}}</td>
                         <td class="text-center">
                             <a href="{{ route('tasks.status', $row->id) }}" type="button" class="btn btn-secondary btn-sm"><i class="fa-duotone fa-edit"></i></a>

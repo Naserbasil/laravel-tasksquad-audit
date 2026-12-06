@@ -29,9 +29,20 @@ class Index extends Component
 
     public function render(): \Illuminate\Foundation\Application|\Illuminate\Contracts\View\View|\Illuminate\Contracts\View\Factory|\Illuminate\View\View
     {
-        $roles = $this->readyToLoad ? Roles::where('title','LIKE',"%{$this->search}%")->
-        orWhere('value','LIKE',"%{$this->search}%")->
-        orWhere('id',$this->search)->latest()->paginate(15) : [];
+        $roles = $this->readyToLoad
+            ? Roles::query()
+                ->when(filled($this->search), function ($query) {
+                    $term = "%{$this->search}%";
+                    $query->where(function ($q) use ($term) {
+                        $q->where('title', 'LIKE', $term)
+                            ->orWhere('value', 'LIKE', $term)
+                            ->orWhere('id', $this->search);
+                    });
+                })
+                ->latest()
+                ->paginate(15)
+            : [];
+
         return view('livewire.support.roles.index', compact('roles'));
     }
 }

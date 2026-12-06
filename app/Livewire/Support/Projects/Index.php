@@ -36,9 +36,16 @@ class Index extends Component
 
     public function render(): \Illuminate\Foundation\Application|\Illuminate\Contracts\View\View|\Illuminate\Contracts\View\Factory|\Illuminate\View\View
     {
-        $projects = Project::when(!Auth::user()->isAdmin(), function ($query) {
-            $query->where('owner_id', Auth::id());
-        })->paginate(10);
+        $projects = Project::with('status')
+            ->when(!Auth::user()->isAdmin(), function ($query) {
+                $query->where('owner_id', Auth::id());
+            })
+            ->when(filled($this->search), function ($query) {
+                $query->where('title', 'LIKE', "%{$this->search}%");
+            })
+            ->latest()
+            ->paginate(10);
+
         return view('livewire.support.projects.index', compact('projects'));
     }
 }
