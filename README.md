@@ -139,21 +139,21 @@ Seven skills were reviewed and installed under `.claude/skills/` covering all fi
 
 ### 3. Audit & Validation Reports (Tasks 3 & 4)
 
-All read-only audit findings, false positives identified during manual verification, and prioritization are documented in `reports/`:
-- [reports/SECURITY_AUDIT.md](reports/SECURITY_AUDIT.md)
-- [reports/PERFORMANCE_AUDIT.md](reports/PERFORMANCE_AUDIT.md)
-- [reports/DATABASE_AUDIT.md](reports/DATABASE_AUDIT.md)
-- [reports/CODE_REVIEW.md](reports/CODE_REVIEW.md)
-- [reports/TESTING_AUDIT.md](reports/TESTING_AUDIT.md)
-- [reports/VALIDATION_AND_OPTIMIZATION.md](reports/VALIDATION_AND_OPTIMIZATION.md)
+All read-only audit findings, false positives identified during manual verification, and prioritization are documented in `docs/`:
+- [docs/SECURITY_REPORT.md](docs/SECURITY_REPORT.md)
+- [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md)
+- [docs/DATABASE_REPORT.md](docs/DATABASE_REPORT.md)
+- [docs/CODE_REVIEW_REPORT.md](docs/CODE_REVIEW_REPORT.md)
+- [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md)
+- [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md)
 
 ### 4. Optimization Results Summary (Task 5)
 
 | Metric | Before | After |
 |---|---:|---:|
-| Total SQL Queries (`/admin`, `/tasks`, `/projects`, `/users`) | 78 | 26 |
-| `/admin/tasks` SQL Queries (10 rows) | 29 | 7 |
-| Sum Avg Response Time (4 pages) | 199.43 ms | 170.75 ms |
-| `Admin\Index` Dashboard Data Allocation | 46.67 KB (`User::all()`) | 1.18 KB (cached stats) |
-| Automated Feature Tests (`php artisan test`) | 1 route smoke test | 10 tests / 29 assertions passing |
+| Database Queries (4 admin pages / `/admin/tasks`) | 78 total / 29 on tasks | 26 total / 7 on tasks |
+| Response Time (4 admin pages / `/admin/projects`) | 199.43 ms / 59.42 ms | 170.75 ms / 43.85 ms |
+| Memory Consumption (`Admin\Index` data allocation) | 46.67 KB (`User::all()`) | 1.18 KB (cached stats) |
+| Security Issues (Confirmed Critical/High) | 7 | 0 |
+| Automated Tests (`php artisan test`) | 1 default smoke test | 10 tests / 29 assertions passing |
 
