@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class PermissionsSeeder extends Seeder
@@ -13,6 +14,7 @@ class PermissionsSeeder extends Seeder
      */
     public function run(): void
     {
+        Cache::forget('auth.permissions');
         DB::table('permissions')->insert([
             ['title' => 'users_index', 'value' => 'کاربران', 'created_at' => now(), 'updated_at' => now()],
             ['title' => 'groups_index', 'value' => 'گروه ها', 'created_at' => now(), 'updated_at' => now()],

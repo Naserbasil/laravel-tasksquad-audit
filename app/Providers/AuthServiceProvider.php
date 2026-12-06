@@ -23,21 +23,22 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //$this->registerPolicies();
-
-        Gate::before(function ($user) {
-            if ($user->isAdmin())
+        Gate::before(function ($user, string $ability) {
+            if ($user->isAdmin()) {
                 return true;
-        });
-
-        if (Schema::hasTable('permissions')) {
-            $permissions = Cache::remember('auth.permissions', 300, static fn () => Permissions::all());
-
-            foreach ($permissions as $permission) {
-                Gate::define($permission->title, function ($user) use ($permission) {
-                    return $user->hasPermission($permission);
-                });
             }
-        }
+
+            if (! Schema::hasTable('permissions')) {
+                return null;
+            }
+
+            $permissionTitles = Cache::remember('auth.permissions', 300, static fn () => Permissions::pluck('title')->all());
+
+            if (in_array($ability, $permissionTitles, true)) {
+                return $user->hasPermission($ability);
+            }
+
+            return null;
+        });
     }
 }
